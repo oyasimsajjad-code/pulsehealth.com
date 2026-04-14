@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pulse Health Pro | Premium BMI Analyzer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+            
+            --underweight: #f59e0b;
+            --normal: #10b981;
+            --overweight: #f97316;
+            --obese: #ef4444;
+            
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #020617;
+            --bg-card: #0f172a;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border: #1e293b;
+        }
+
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            transition: var(--transition);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- STUNNING OPENING ANIMATIONS --- */
+        @keyframes appEntrance {
+            0% { opacity: 0; transform: translateY(40px) scale(0.95); filter: blur(10px); }
+            100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+
+        @keyframes logoScale {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        /* --- SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed; inset: 0; background: var(--primary);
+            z-index: 10000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; color: white;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.5s;
+        }
+
+        .splash-logo { font-size: 5rem; animation: logoScale 1.2s forwards; }
+        .splash-title { font-weight: 800; font-size: 1.8rem; letter-spacing: 2px; margin-top: 20px; opacity: 0; animation: logoScale 1s 0.5s forwards; }
+
+        .splash-hide { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+        /* --- APP CONTENT --- */
+        .app-container {
+            max-width: 500px; margin: 0 auto; padding: 20px;
+            display: none; 
+            animation: appEntrance 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 0 30px; }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand i { color: var(--primary); font-size: 1.5rem; }
+        .brand h2 { font-weight: 800; font-size: 1.4rem; }
+
+        .theme-toggle {
+            width: 45px; height: 45px; border-radius: 14px;
+            border: 1px solid var(--border); background: var(--bg-card);
+            color: var(--text-main); cursor: pointer; transition: var(--transition);
+        }
+
+        /* --- CARDS --- */
+        .glass-card {
+            background: var(--bg-card); border: 1px solid var(--border);
+            border-radius: 28px; padding: 28px; box-shadow: var(--shadow-lg);
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 0.85rem; font-weight: 800; text-transform: uppercase;
+            letter-spacing: 1.5px; color: var(--primary); margin-bottom: 20px;
+        }
+
+        /* --- INPUTS --- */
+        .input-wrapper { margin-bottom: 20px; }
+        .input-label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; }
+        
+        .field-container { position: relative; display: flex; align-items: center; }
+        .field-container i { position: absolute; left: 16px; color: var(--primary); font-size: 1rem; }
+        
+        .input-field {
+            width: 100%; padding: 16px 16px 16px 48px; border-radius: 18px;
+            border: 2px solid var(--border); background: var(--bg-body);
+            color: var(--text-main); font-size: 1rem; font-weight: 600; outline: none;
+        }
+        .input-field:focus { border-color: var(--primary); background: var(--bg-card); }
+
+        .dual-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            width: 100%; padding: 18px; border-radius: 18px; border: none;
+            font-weight: 800; font-size: 1rem; cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-3px); filter: brightness(1.1); }
+        .btn-primary:active { transform: scale(0.98); }
+
+        /* --- RESULTS --- */
+        #result-section { display: none; }
+        .bmi-circle {
+            width: 160px; height: 160px; border-radius: 50%;
+            border: 8px solid var(--border); margin: 0 auto 20px;
+            display: flex; flex-direction: column; justify-content: center;
+            align-items: center; transition: border-color 1s;
+        }
+        .bmi-val { font-size: 3rem; font-weight: 900; }
+
+        .score-bar-bg { width: 100%; height: 8px; background: var(--border); border-radius: 10px; margin: 10px 0; overflow: hidden; }
+        .score-bar-fill { height: 100%; background: var(--primary); width: 0%; transition: width 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .grid-item { background: var(--bg-body); padding: 15px; border-radius: 20px; border: 1px solid var(--border); text-align: center; }
+
+        /* --- FOOTER & SOCIALS --- */
+        footer { margin-top: 40px; padding-bottom: 30px; text-align: center; }
+        .signature-text {
+            font-size: 1rem; font-weight: 900;
+            background: linear-gradient(90deg, #6366f1, #ec4899);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 15px; display: inline-block;
+        }
+        .social-row { display: flex; justify-content: center; gap: 25px; margin-top: 10px; }
+        .social-icon { color: var(--text-muted); font-size: 1.4rem; transition: 0.3s; }
+        .social-icon:hover { color: var(--primary); transform: translateY(-5px) scale(1.2); }
+
+        #toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: #1e293b; color: white; padding: 12px 25px; border-radius: 50px;
+            font-size: 0.85rem; font-weight: 700; z-index: 10001; visibility: hidden; opacity: 0; transition: 0.4s;
+        }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(-10px); }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <i class="fa-solid fa-heart-pulse splash-logo"></i>
+        <div class="splash-title">PULSE HEALTH</div>
+    </div>
+
+    <div class="app-container" id="main-app">
+        <header>
+            <div class="brand">
+                <i class="fa-solid fa-shield-heart"></i>
+                <h2>Pulse Health</h2>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </header>
+
+        <div class="glass-card">
+            <div class="section-title">Analysis Input</div>
+            
+            <div class="input-wrapper">
+                <span class="input-label">Height (Feet & Inches)</span>
+                <div class="dual-inputs">
+                    <div class="field-container">
+                        <i class="fa-solid fa-arrows-up-down"></i>
+                        <input type="number" id="h-ft" class="input-field" placeholder="Ft">
+                    </div>
+                    <div class="field-container">
+                        <i class="fa-solid fa-ruler"></i>
+                        <input type="number" id="h-in" class="input-field" placeholder="In">
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-wrapper">
+                <span class="input-label">Weight (KG)</span>
+                <div class="field-container">
+                    <i class="fa-solid fa-weight-scale"></i>
+                    <input type="number" id="weight-kg" class="input-field" placeholder="00.0">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="calculate()">
+                <i class="fa-solid fa-bolt"></i> ANALYZE NOW
+            </button>
+        </div>
+
+        <div id="result-section">
+            <div class="glass-card" id="capture-area">
+                <div class="section-title">Health Report</div>
+                <div style="text-align: center;">
+                    <div id="result-ring" class="bmi-circle">
+                        <span class="bmi-val" id="bmi-out">0.0</span>
+                        <span style="font-size: 0.7rem; font-weight: 800; color: var(--text-muted);">BMI</span>
+                    </div>
+                    <div id="status-badge" style="padding: 6px 15px; border-radius: 50px; color: white; font-weight: 800; display: inline-block; font-size: 0.8rem; margin-bottom: 20px;">Normal</div>
+                    
+                    <div style="text-align: left; margin-top: 10px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 800;">
+                            <span>Health Score</span>
+                            <span id="score-text">0/100</span>
+                        </div>
+                        <div class="score-bar-bg"><div id="score-fill" class="score-bar-fill"></div></div>
+                    </div>
+                </div>
+
+                <div class="health-grid">
+                    <div class="grid-item">
+                        <h4 style="font-size: 0.65rem; color: var(--text-muted);">IDEAL WEIGHT</h4>
+                        <p id="ideal-w" style="font-weight: 800;">-- kg</p>
+                    </div>
+                    <div class="grid-item">
+                        <h4 style="font-size: 0.65rem; color: var(--text-muted);">WATER / DAY</h4>
+                        <p id="water-v" style="font-weight: 800;">-- L</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding: 15px; background: rgba(99, 102, 241, 0.05); border-radius: 15px; border-left: 4px solid var(--primary);">
+                    <p id="insight-msg" style="font-size: 0.85rem; font-weight: 600; line-height: 1.5;"></p>
+                </div>
+
+                <div style="margin-top: 15px; display: flex; align-items: center; gap: 10px; background: var(--bg-body); padding: 12px; border-radius: 15px; border: 1px solid var(--border);">
+                    <i class="fa-solid fa-lightbulb" style="color: #fbbf24;"></i>
+                    <p id="dynamic-tip" style="font-size: 0.8rem; font-weight: 700;"></p>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="downloadImage()" style="background: #10b981; margin-top: 10px;">
+                <i class="fa-solid fa-camera"></i> SAVE TO GALLERY
+            </button>
+        </div>
+
+        <footer>
+            <div class="signature-text">Oyasim Sajjad</div>
+            <div class="social-row">
+                <a href="https://facebook.com/oyasimsajjad07" target="_blank" class="social-icon"><i class="fa-brands fa-facebook"></i></a>
+                <a href="https://instagram.com/oyasim_sajjad" target="_blank" class="social-icon"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://wa.me/8801681781362" target="_blank" class="social-icon"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+        </footer>
+    </div>
+
+    <div id="toast">Message</div>
+
+    <script>
+        const tips = [
+            "Drink at least 3L of water daily 💧",
+            "Try 7-8 hours of deep sleep 😴",
+            "Walk 15 mins after every meal 🏃",
+            "Reduce refined sugar intake 🍎",
+            "Consistency is key in fitness! 💪"
+        ];
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('splash-hide');
+                document.getElementById('main-app').style.display = 'block';
+            }, 2500);
+        });
+
+        function calculate() {
+            const ft = parseFloat(document.getElementById('h-ft').value);
+            const inch = parseFloat(document.getElementById('h-in').value) || 0;
+            const weight = parseFloat(document.getElementById('weight-kg').value);
+
+            if(!ft || !weight) { showToast("Enter all details!"); return; }
+
+            const hMeters = ((ft * 12) + inch) * 0.0254;
+            const bmi = (weight / (hMeters * hMeters)).toFixed(1);
+
+            document.getElementById('result-section').style.display = 'block';
+            document.getElementById('bmi-out').innerText = bmi;
+
+            let status = ""; let color = ""; let score = 0; let msg = "";
+
+            if (bmi < 18.5) { status = "Underweight"; color = "var(--underweight)"; score = 65; msg = "Increase protein and calorie intake."; }
+            else if (bmi <= 24.9) { status = "Normal"; color = "var(--normal)"; score = 98; msg = "You are in perfect shape! Maintain it."; }
+            else if (bmi <= 29.9) { status = "Overweight"; color = "var(--overweight)"; score = 75; msg = "Focus on cardio and portion control."; }
+            else { status = "Obese"; color = "var(--obese)"; score = 45; msg = "Consult a health expert for a plan."; }
+
+            const badge = document.getElementById('status-badge');
+            badge.innerText = status; badge.style.background = color;
+            document.getElementById('result-ring').style.borderColor = color;
+            document.getElementById('bmi-out').style.color = color;
+            document.getElementById('score-text').innerText = `${score}/100`;
+            document.getElementById('score-fill').style.width = score + "%";
+            document.getElementById('insight-msg').innerText = msg;
+            document.getElementById('ideal-w').innerText = (22 * (hMeters * hMeters)).toFixed(1) + " kg";
+            document.getElementById('water-v').innerText = (weight * 0.033).toFixed(1) + " L";
+            document.getElementById('dynamic-tip').innerText = tips[Math.floor(Math.random()*tips.length)];
+
+            showToast("Analysis Complete");
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('theme-btn').innerHTML = isDark ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+        }
+
+        function downloadImage() {
+            showToast("Preparing Image...");
+            html2canvas(document.getElementById('capture-area'), { scale: 2 }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `PulseReport_${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast("Saved to Gallery!");
+            });
+        }
+
+        function showToast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
